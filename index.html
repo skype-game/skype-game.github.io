@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,6 +8,17 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#000;font:15px/1.45 Tahoma,Verdana,sans-serif;color:#223}
+
+#intro{
+position:fixed;inset:0;background:#000;color:#8a9;
+display:flex;align-items:center;justify-content:center;
+text-align:center;padding:24px;z-index:100;
+animation:introHide .3s ease 1.7s forwards
+}
+@keyframes introHide{
+to{opacity:0;visibility:hidden}
+}
+
 #gate,#end{position:fixed;inset:0;background:#000;color:#8a9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;z-index:60}
 #end{display:none;font-size:19px}
 #gate p{max-width:360px;font-size:13px;color:#a77;margin:0}
@@ -17,13 +29,20 @@ button{font:inherit;padding:9px 24px;border:1px solid #2a7da3;background:linear-
 .hd a{color:#fff;cursor:pointer;text-decoration:underline;font-size:14px}
 .hd .c{margin-left:auto;font-size:13px;opacity:.9}
 main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:25px;color:#0a7fb8;margin:8px 0}h2{color:#0a7fb8;margin:6px 0 10px}
+h1{font-size:25px;color:#0a7fb8;margin:8px 0}
+h2{color:#0a7fb8;margin:6px 0 10px}
 .dl{font-size:19px;padding:13px 30px}
 .old{color:#889;font-style:italic}
-.po{background:#fff;border:1px solid #cde;padding:6px 10px;margin:8px 0}.po b{color:#0a7fb8}.po span{color:#99a;font-size:12px}.po p{margin:4px 0}
+.po{background:#fff;border:1px solid #cde;padding:6px 10px;margin:8px 0}
+.po b{color:#0a7fb8}
+.po span{color:#99a;font-size:12px}
+.po p{margin:4px 0}
 .th{display:block;padding:8px 0;border-bottom:1px solid #cde;color:#0a7fb8;cursor:pointer;text-decoration:underline}
-.pb{height:16px;border:1px solid #89a;background:#fff;margin:10px 0}.pb i{display:block;height:100%;width:0;background:#4aa72c}
-table{border-collapse:collapse;width:100%;background:#fff}td{border:1px solid #cde;padding:6px 8px;vertical-align:top}td:first-child{color:#889;width:38%}
+.pb{height:16px;border:1px solid #89a;background:#fff;margin:10px 0}
+.pb i{display:block;height:100%;width:0;background:#4aa72c}
+table{border-collapse:collapse;width:100%;background:#fff}
+td{border:1px solid #cde;padding:6px 8px;vertical-align:top}
+td:first-child{color:#889;width:38%}
 footer{max-width:720px;margin:0 auto;padding:10px 14px 30px;font-size:12px;color:#889;border-top:1px solid #cde}
 footer a{color:#689;cursor:pointer;text-decoration:underline;margin-right:10px}
 #gc{position:fixed;left:0;top:0;width:18px;height:26px;pointer-events:none;z-index:40;display:none}
@@ -35,19 +54,34 @@ footer a{color:#689;cursor:pointer;text-decoration:underline;margin-right:10px}
 </style>
 </head>
 <body>
+
+<div id="intro">
+Привет! Спасибо что решил посетить мою хоррор-игру.
+</div>
+
 <div id="gate">
   <b style="font-size:19px">Архивная копия сайта skype.com, 2009</b>
   <p>Внимание: резкие звуки, мерцание и вспышки, вибрация. Включи звук, но не на максимум. Лучше в наушниках и в темноте. Около 5 минут. Не сворачивай вкладку. Закрыть можно в любой момент.</p>
   <button id="go">Открыть сайт</button>
 </div>
+
 <div id="site" hidden>
   <div class="hd"><span class="lg">skype</span>
-    <a data-p="home">Главная</a><a data-p="dl">Скачать</a><a data-p="forum">Форум</a><a data-p="gb">Гостевая</a><a data-p="who">Кто на сайте</a>
-    <span class="c">На сайте: <b id="cnt">1</b></span></div>
+    <a data-p="home">Главная</a>
+    <a data-p="dl">Скачать</a>
+    <a data-p="forum">Форум</a>
+    <a data-p="gb">Гостевая</a>
+    <a data-p="who">Кто на сайте</a>
+    <span class="c">На сайте: <b id="cnt">1</b></span>
+  </div>
   <main id="m"></main>
   <footer>© 2009 Skype Technologies S.A. Последнее обновление: 14.03.2009 03:13<br>
-    <a data-p="x1">Контакты</a><a data-p="x2">Вакансии</a><a data-p="x3">Карта сайта</a></footer>
+    <a data-p="x1">Контакты</a>
+    <a data-p="x2">Вакансии</a>
+    <a data-p="x3">Карта сайта</a>
+  </footer>
 </div>
+
 <div id="gc"><svg width="18" height="26" viewBox="0 0 18 26"><polygon points="1,1 1,21 6,16 10,25 13,24 9,15 16,15" fill="#fff" stroke="#000" stroke-width="1.3"/></svg></div>
 <div id="vig"></div>
 <canvas id="cv" width="320" height="180"></canvas>
