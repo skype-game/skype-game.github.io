@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skype™ — Звоните бесплатно</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;font:15px/1.45 Tahoma,Verdana,sans-serif;color:#223}
+#gate,#end{position:fixed;inset:0;background:#000;color:#8a9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;z-index:60}
+#end{display:none;font-size:19px}
+#gate p{max-width:360px;font-size:13px;color:#a77;margin:0}
+button{font:inherit;padding:9px 24px;border:1px solid #2a7da3;background:linear-gradient(#7fd35a,#4aa72c);color:#fff;font-weight:bold;border-radius:3px;cursor:pointer}
+#site{min-height:100vh;background:#f4f9fc;padding-bottom:env(safe-area-inset-bottom)}
+.hd{background:linear-gradient(#27b9f2,#0a8fc6);color:#fff;padding:10px 14px calc(8px) 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.lg{font-size:26px;font-style:italic;font-weight:bold}
+.hd a{color:#fff;cursor:pointer;text-decoration:underline;font-size:14px}
+.hd .c{margin-left:auto;font-size:13px;opacity:.9}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:25px;color:#0a7fb8;margin:8px 0}h2{color:#0a7fb8;margin:6px 0 10px}
+.dl{font-size:19px;padding:13px 30px}
+.old{color:#889;font-style:italic}
+.po{background:#fff;border:1px solid #cde;padding:6px 10px;margin:8px 0}.po b{color:#0a7fb8}.po span{color:#99a;font-size:12px}.po p{margin:4px 0}
+.th{display:block;padding:8px 0;border-bottom:1px solid #cde;color:#0a7fb8;cursor:pointer;text-decoration:underline}
+.pb{height:16px;border:1px solid #89a;background:#fff;margin:10px 0}.pb i{display:block;height:100%;width:0;background:#4aa72c}
+table{border-collapse:collapse;width:100%;background:#fff}td{border:1px solid #cde;padding:6px 8px;vertical-align:top}td:first-child{color:#889;width:38%}
+footer{max-width:720px;margin:0 auto;padding:10px 14px 30px;font-size:12px;color:#889;border-top:1px solid #cde}
+footer a{color:#689;cursor:pointer;text-decoration:underline;margin-right:10px}
+#gc{position:fixed;left:0;top:0;width:18px;height:26px;pointer-events:none;z-index:40;display:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 30%,#000 110%);opacity:.12;transition:opacity 4s;z-index:20}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;z-index:70;display:none;image-rendering:pixelated;animation:sh .08s infinite}
+.g{animation:gl .15s steps(2) 4}
+@keyframes gl{50%{transform:translate(4px,-2px);filter:hue-rotate(90deg) contrast(1.5)}}
+@keyframes sh{0%{transform:translate(-8px,5px)}50%{transform:translate(9px,-6px)}100%{transform:translate(-5px,-8px)}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <b style="font-size:19px">Архивная копия сайта skype.com, 2009</b>
+  <p>Внимание: резкие звуки, мерцание и вспышки, вибрация. Включи звук, но не на максимум. Лучше в наушниках и в темноте. Около 5 минут. Не сворачивай вкладку. Закрыть можно в любой момент.</p>
+  <button id="go">Открыть сайт</button>
+</div>
+<div id="site" hidden>
+  <div class="hd"><span class="lg">skype</span>
+    <a data-p="home">Главная</a><a data-p="dl">Скачать</a><a data-p="forum">Форум</a><a data-p="gb">Гостевая</a><a data-p="who">Кто на сайте</a>
+    <span class="c">На сайте: <b id="cnt">1</b></span></div>
+  <main id="m"></main>
+  <footer>© 2009 Skype Technologies S.A. Последнее обновление: 14.03.2009 03:13<br>
+    <a data-p="x1">Контакты</a><a data-p="x2">Вакансии</a><a data-p="x3">Карта сайта</a></footer>
+</div>
+<div id="gc"><svg width="18" height="26" viewBox="0 0 18 26"><polygon points="1,1 1,21 6,16 10,25 13,24 9,15 16,15" fill="#fff" stroke="#000" stroke-width="1.3"/></svg></div>
+<div id="vig"></div>
+<canvas id="cv" width="320" height="180"></canvas>
+<div id="end"></div>
+
+<script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let A,M,dg,t0,cur='home',visits=0,gbN=0,gh=0,arrived=0,over=0,hidAt=0,lastBeat=0;
+let gx=-40,gy=0,tx=innerWidth/2,ty=innerHeight/2,f1=0,f2=0,f3=0;
+const gt=()=>(Date.now()-t0)/1000;
+
+/* ---------- звук ---------- */
+function initAudio(){
+  A=new(window.AudioContext||window.webkitAudioContext)();A.resume();
+  M=A.createGain();M.gain.value=.9;M.connect(A.destination);
+  const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=120;
+  dg=A.createGain();dg.gain.value=0;dg.gain.setTargetAtTime(.22,A.currentTime,8);
+  [50,50.7,75].forEach(f=>{const o=A.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start()});
+  lp.connect(dg);dg.connect(M);
+}
+function noise(d,v,f=2000){
+  const n=A.sampleRate*d,b=A.createBuffer(1,n,A.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+  const s=A.createBufferSource();s.buffer=b;
+  const fl=A.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;
+  const g=A.createGain();g.gain.setValueAtTime(v,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);
+  s.connect(fl);fl.connect(g);g.connect(M);s.start();
+}
+function tone(f,d,v,type='sine',f2){
+  const o=A.createOscillator(),g=A.createGain();o.type=type;
+  o.frequency.setValueAtTime(f,A.currentTime);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,A.currentTime+d);
+  g.gain.setValueAtTime(v,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);
+  o.connect(g);g.connect(M);o.start();o.stop(A.currentTime+d);
+}
+const vib=p=>navigator.vibrate&&navigator.vibrate(p);
+const thump=(v=1)=>{tone(60,.25,.9*v,'sine',35);setTimeout(()=>tone(55,.25,.6*v,'sine',30),180);vib([40,90,30])};
+const creak=()=>tone(190,1.2,.12,'sawtooth',85);
+const knock=v=>[0,170,340].forEach(t=>setTimeout(()=>{tone(120,.12,.9*v,'square',60);noise(.08,.5*v,400)},t));
+const farRing=()=>[0,150,300,450,1900,2050].forEach((t,i)=>setTimeout(()=>tone([740,880,740,990,740,880][i]*.6,.16,.07,'triangle'),t));
+const scream=()=>{tone(400,2.4,.9,'sawtooth',1100);tone(430,2.4,.8,'square',1500);tone(70,3,1,'sine',30);noise(2.6,1,3000);vib([300,100,300,100,700])};
+
+/* ---------- страницы ---------- */
+const TT={home:'Главная',dl:'Скачать',forum:'Форум',gb:'Гостевая',who:'Кто на сайте',t1:'Форум',t2:'Форум',t3:'Форум',x1:'Страница не найдена',x2:'Страница не найдена',x3:'Страница не найдена'};
+const po=(a,d,t)=>'<div class="po"><b>'+a+'</b> <span>'+d+'</span><p>'+t+'</p></div>';
+const hm=()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+const P={
+ home:()=>'<h1>Звоните друзьям бесплатно</h1><p>Skype 4.0 beta уже доступен. Миллионы людей на связи.</p><p><button class="dl" data-p="dl">Скачать Skype</button></p><h2>Новости</h2><p>12.03.2009 — вышла версия 4.0.0.216 beta.</p><p>14.03.2009 — технические работы. Сайт скоро вернётся.</p><p class="old">Больше новостей нет.</p>',
+ dl:()=>'<h2>Загрузка Skype 4.0</h2><p>skype_setup.exe</p><div class="pb"><i id="pbi"></i></div><p id="pbt">Загрузка… 0%</p>',
+ forum:()=>'<h2>Форум</h2><a class="th" data-p="t1">Не могу дозвониться (3)</a><a class="th" data-p="t2">Новый контакт в списке (5)</a>'+((gt()>80||visits>=4)?'<a class="th" data-p="t3">Не закрывайте вкладку (1)</a>':''),
+ t1:()=>'<h2>Не могу дозвониться</h2>'+po('mikhail77','12.01.2009','Звонок идёт, но собеседника не слышно.')+po('sveta_k','12.01.2009','Проверь микрофон.')+po('mikhail77','13.01.2009','Проверил. Слышно меня, а не его.'),
+ t2:()=>'<h2>Новый контакт в списке</h2>'+po('nik_vlad','02.03.2009','Появился контакт «Гость». Я его не добавлял. Всегда в сети. Аватар — тёмная комната.')+po('sveta_k','02.03.2009','Удали.')+po('nik_vlad','02.03.2009','Удалил. Вернулся.')+po('sveta_k','04.03.2009','Не принимай звонки от него.')+po('nik_vlad','05.03.2009','Он принял мой звонок. Я никому не звонил.')+po('[пользователь удалён]','14.03.2009 03:13','Он на сайте.'),
+ t3:()=>'<h2>Не закрывайте вкладку</h2>'+po('[пользователь удалён]','14.03.2009 03:13','Если вы это читаете, сайт всё ещё открыт. Пока вкладка открыта, он ходит только по сайту. Не сворачивайте её. Не закрывайте. Я проверял, что бывает иначе.'),
+ gb:()=>{const n=new Date(),ts=n.toLocaleDateString('ru')+' '+hm(),
+   G=['я тоже здесь.','ты читаешь медленно.','ты открыл эту страницу в '+hm()+'. я видел.','не оборачивайся. шучу. оборачивайся.','ближе.'];
+   gbN++;let d='';for(let i=Math.min(gbN,G.length)-1;i>=0;i--)d+=po('Гость 2',ts,G[i]);
+   return '<h2>Гостевая книга</h2>'+d+po('Оля_Москва','13.03.2009','Привет всем! Skype лучше всех!')+po('dimon','09.03.2009','Кто в сети? Скучно.')+po('Гость','01.01.2009','тест')},
+ who:()=>'<h2>Кто на сайте</h2><table><tr><td>Вы</td><td>'+navigator.userAgent.slice(0,70)+'<br>экран '+screen.width+'×'+screen.height+', язык '+navigator.language+', пояс '+Intl.DateTimeFormat().resolvedOptions().timeZone+'<br>на сайте: <span id="w_t"></span></td></tr><tr><td>Гость 1</td><td>на сайте: <span id="w_g"></span><br>просматривает: <b id="w_v"></b></td></tr></table>',
+ x1:()=>'<h2>404</h2><p>Страница не найдена. Её только что закрыли.</p>',
+ x2:()=>'<h2>404</h2><p>Страница не найдена. Она была, пока вы не пришли.</p>',
+ x3:()=>'<h2>404</h2><p>Карта сайта недоступна. Все страницы и так известны. Вам.</p>'
+};
+function go(p){
+  cur=p;visits++;$('m').innerHTML=P[p]();scrollTo(0,0);
+  if(A)tone(900,.04,.05,'square');
+  if(p=='dl'){let v=0;const iv=setInterval(()=>{
+    if(cur!='dl'){clearInterval(iv);return}
+    v=Math.min(99,v+Math.random()*9);$('pbi').style.width=v+'%';$('pbt').textContent='Загрузка… '+Math.floor(v)+'%';
+    if(v>=99){clearInterval(iv);setTimeout(()=>{if(cur=='dl')$('pbt').textContent='Ошибка: файл уже скачан на этом компьютере. Давно.'},16000)}},700)}
+  whoUpd();
+}
+function whoUpd(){
+  if(cur!='who'||!$('w_t'))return;
+  const s=Math.floor(gt()),ms=Date.now()-new Date(2009,2,14,3,13).getTime();
+  $('w_t').textContent=Math.floor(s/60)+' мин '+s%60+' с';
+  $('w_g').textContent=Math.floor(ms/864e5)+' дн. '+Math.floor(ms/36e5)%24+' ч '+Math.floor(ms/6e4)%60+' мин '+Math.floor(ms/1e3)%60+' с';
+  $('w_v').textContent=gh?'вас':TT.who;$('w_v').style.color=gh?'#c22':'';
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a&&!over)go(a.dataset.p)});
+addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('visibilitychange',()=>{
+  if(!A||over)return;
+  if(document.hidden){hidAt=Date.now();return}
+  const s=Math.round((Date.now()-hidAt)/1000);
+  if(s>=2){
+    $('cnt').textContent=3;setTimeout(()=>$('cnt').textContent=2,1500);knock(.25);
+    $('m').insertAdjacentHTML('beforeend','<p class="old">Вас не было '+s+' с.</p>');
+    if(gh){gx+=(tx-gx)*.3;gy+=(ty-gy)*.3}
+  }
+});
+
+/* ---------- ход времени ---------- */
+function tick(){
+  if(over)return;
+  const t=gt();
+  whoUpd();
+  if(t>45&&!f1){f1=1;$('cnt').textContent=2;thump(.5)}
+  if(t>95&&!f2){f2=1;$('cnt').textContent=1}
+  if(t>110&&!f3){f3=1;$('cnt').textContent=2;gh=1;gy=innerHeight*.7;$('gc').style.display='block';$('vig').style.opacity=.3}
+  if(gh){
+    const dx=tx-gx,dy=ty-gy,d=Math.hypot(dx,dy),sp=(3+(t-110)*.05)*.1;
+    if(d>40){gx+=dx/d*Math.min(sp,d);gy+=dy/d*Math.min(sp,d)}else arrived=1;
+    const j=d<80?(Math.random()-.5)*4:0;
+    $('gc').style.transform='translate('+(gx+j)+'px,'+(gy+j)+'px)';
+    $('vig').style.opacity=Math.min(.75,.3+(1-Math.min(d,900)/900)*.45);
+    if(d<320&&Date.now()-lastBeat>300+d*2.2){lastBeat=Date.now();thump(.35+(1-d/320)*.65)}
+    if((arrived&&t>230)||t>330)climax();
+  }
+}
+setInterval(tick,100);
+setInterval(()=>{if(!A||over||gt()<25)return;
+  [farRing,creak,()=>knock(.15),()=>tone(70,.6,.25)][Math.floor(Math.random()*4)]()},26000);
+
+/* ---------- финал ---------- */
+function drawFace(){
+  const x=$('cv').getContext('2d');
+  x.fillStyle='#030303';x.fillRect(0,0,320,180);
+  x.fillStyle='#c4bfb0';x.beginPath();x.ellipse(160,95,92,135,0,0,7);x.fill();
+  x.fillStyle='#000';
+  x.beginPath();x.ellipse(118,72,17,27,.1,0,7);x.fill();
+  x.beginPath();x.ellipse(202,72,17,27,-.1,0,7);x.fill();
+  x.beginPath();x.ellipse(160,142,30+Math.random()*7,48,0,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<300;i++)x.fillRect(Math.random()*320,Math.random()*180,2,1);
+}
+async function climax(){
+  if(over)return;over=1;
+  tone(55,4,.6,'sawtooth',420);noise(3.5,.5,1200);vib([200,100,200,100,200]);
+  for(let i=0;i<8;i++){$('site').style.filter='invert(1)';await sleep(70);$('site').style.filter='';await sleep(160+Math.random()*220)}
+  $('site').style.display='none';$('gc').style.display='none';$('vig').style.display='none';
+  dg.gain.cancelScheduledValues(0);dg.gain.setValueAtTime(0,A.currentTime);
+  const e=$('end');e.style.display='flex';
+  await sleep(4500);
+  e.textContent='Гость 1 просматривает: вас';await sleep(4500);
+  e.textContent='';await sleep(2000);
+  e.style.display='none';$('cv').style.display='block';scream();
+  const iv=setInterval(drawFace,70);await sleep(2400);
+  clearInterval(iv);$('cv').style.display='none';
+  e.style.display='flex';e.textContent='Соединение прервано.';
+  await sleep(5000);
+  setInterval(()=>{document.title=document.title=='Гость 1 на сайте'?'Skype™':'Гость 1 на сайте'},1500);
+  e.append(document.createElement('br'));e.append('Сейчас на сайте: 2');
+  await sleep(9000);knock(.5);
+}
+
+$('go').onclick=()=>{
+  initAudio();$('gate').style.display='none';$('site').hidden=false;t0=Date.now();go('home');
+};
+</script>
+</body>
+</html>
